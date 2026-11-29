@@ -24,6 +24,9 @@ declare module 'node:path' {
   export function dirname(path: string): string
   export function relative(from: string, to: string): string
   export function resolve(...parts: string[]): string
+  /** Variantes à séparateur fixe : un chemin calculé pour un système donné, quel que soit celui qui exécute le code. */
+  export const posix: { join(...parts: string[]): string; dirname(path: string): string }
+  export const win32: { join(...parts: string[]): string; dirname(path: string): string }
 }
 
 declare module 'node:url' {

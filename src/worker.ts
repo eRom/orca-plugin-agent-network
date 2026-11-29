@@ -46,7 +46,7 @@ export type WorkerDeps = {
 }
 
 export function defaultDeps(): WorkerDeps {
-  const orcaBinary = resolveOrcaBinary(process.execPath, existsSync)
+  const orcaBinary = resolveOrcaBinary(process.execPath, existsSync, process.platform)
   const skillPath = fileURLToPath(new URL('../skills/agent-network/SKILL.md', import.meta.url))
   return {
     home: homedir(),
