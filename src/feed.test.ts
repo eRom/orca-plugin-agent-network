@@ -168,14 +168,18 @@ test('resolveOrcaBinary prefers the app bundle', () => {
   assert.equal(resolveOrcaBinary(execPath, () => false, 'darwin'), 'orca')
 })
 
-test('resolveOrcaBinary takes resources\\bin\\orca.exe beside Orca.exe on Windows', () => {
-  const execPath = 'C:\\Users\\me\\AppData\\Local\\Programs\\orca\\Orca.exe'
-  const wanted = 'C:\\Users\\me\\AppData\\Local\\Programs\\orca\\resources\\bin\\orca.exe'
-  assert.equal(resolveOrcaBinary(execPath, (path) => path === wanted, 'win32'), wanted)
+test('resolveOrcaBinary takes resources\\bin\\orca.exe beside Orca.exe on Windows, per-user or per-machine install', () => {
+  const cases: [execPath: string, wanted: string][] = [
+    ['C:\\Users\\me\\AppData\\Local\\Programs\\orca\\Orca.exe', 'C:\\Users\\me\\AppData\\Local\\Programs\\orca\\resources\\bin\\orca.exe'],
+    ['C:\\Program Files\\Orca\\Orca.exe', 'C:\\Program Files\\Orca\\resources\\bin\\orca.exe'],
+    ['C:/Program Files/Orca/Orca.exe', 'C:\\Program Files\\Orca\\resources\\bin\\orca.exe']
+  ]
+  for (const [execPath, wanted] of cases) assert.equal(resolveOrcaBinary(execPath, (path) => path === wanted, 'win32'), wanted)
 })
 
-test('resolveOrcaBinary falls back to orca on the PATH on Windows only when Orca.exe has no CLI beside it', () => {
-  assert.equal(resolveOrcaBinary('C:\\Users\\me\\AppData\\Local\\Programs\\orca\\Orca.exe', () => false, 'win32'), 'orca')
+test('resolveOrcaBinary never falls back to the bare name on Windows, where it would start Orca.exe itself', () => {
+  const wanted = 'C:\\Users\\me\\AppData\\Local\\Programs\\orca\\resources\\bin\\orca.exe'
+  assert.equal(resolveOrcaBinary('C:\\Users\\me\\AppData\\Local\\Programs\\orca\\Orca.exe', () => false, 'win32'), wanted)
 })
 
 test('resolveOrcaBinary finds the bundle from an Electron helper process inside Frameworks', () => {
