@@ -2,7 +2,7 @@
 
 **Let the coding agents of an Orca workspace talk to each other: "ask codex to review this" works from Claude Code, Codex, Grok, Antigravity, DeepSeek Harness, OpenCode, Pi and other harnesses.**
 
-![Orca](https://img.shields.io/badge/Orca-%E2%89%A51.4.261-blue) ![macOS](https://img.shields.io/badge/platform-macOS-lightgrey) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Orca](https://img.shields.io/badge/Orca-%E2%89%A51.4.261-blue) ![macOS](https://img.shields.io/badge/platform-macOS-lightgrey) ![Windows](https://img.shields.io/badge/platform-Windows-lightgrey) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 [Install](#install) · [Usage](#usage) · [Panel](#the-network-panel) · [Files](#what-it-writes) · [Uninstall](#uninstall) · [Access](#what-it-can-access) · [Limits](#requirements-and-limits) · [Development](#development)
 
@@ -88,7 +88,7 @@ Beyond Orca's API, the worker:
 
 ## Requirements and limits
 
-- **Orca 1.4.261 or later**. macOS is the tested platform.
+- **Orca 1.4.261 or later**. macOS and Windows are the tested platforms.
 - **Messages of the focused workspace only**: the panel lists the agents of every workspace, but the feed covers the focused one. Agents reach another workspace only through a handle (`term_…`) you give them, which **Copy ID** provides.
 - **Local agents only**: agents on a paired Orca server or a detached (orphaned) terminal are not listed.
 - **Agents need a permissive mode**. In an "ask" permission mode, each `send`, `check` or `reply` waits for your approval.
