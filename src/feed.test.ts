@@ -164,14 +164,28 @@ test('fetchFeed rejects an unexpected CLI payload', async () => {
 test('resolveOrcaBinary prefers the app bundle', () => {
   const execPath = '/Applications/Orca.app/Contents/MacOS/Orca'
   const wanted = '/Applications/Orca.app/Contents/Resources/bin/orca'
-  assert.equal(resolveOrcaBinary(execPath, (path) => path === wanted), wanted)
-  assert.equal(resolveOrcaBinary(execPath, () => false), 'orca')
+  assert.equal(resolveOrcaBinary(execPath, (path) => path === wanted, 'darwin'), wanted)
+  assert.equal(resolveOrcaBinary(execPath, () => false, 'darwin'), 'orca')
+})
+
+test('resolveOrcaBinary takes resources\\bin\\orca.exe beside Orca.exe on Windows, per-user or per-machine install', () => {
+  const cases: [execPath: string, wanted: string][] = [
+    ['C:\\Users\\me\\AppData\\Local\\Programs\\orca\\Orca.exe', 'C:\\Users\\me\\AppData\\Local\\Programs\\orca\\resources\\bin\\orca.exe'],
+    ['C:\\Program Files\\Orca\\Orca.exe', 'C:\\Program Files\\Orca\\resources\\bin\\orca.exe'],
+    ['C:/Program Files/Orca/Orca.exe', 'C:\\Program Files\\Orca\\resources\\bin\\orca.exe']
+  ]
+  for (const [execPath, wanted] of cases) assert.equal(resolveOrcaBinary(execPath, (path) => path === wanted, 'win32'), wanted)
+})
+
+test('resolveOrcaBinary never falls back to the bare name on Windows, where it would start Orca.exe itself', () => {
+  const wanted = 'C:\\Users\\me\\AppData\\Local\\Programs\\orca\\resources\\bin\\orca.exe'
+  assert.equal(resolveOrcaBinary('C:\\Users\\me\\AppData\\Local\\Programs\\orca\\Orca.exe', () => false, 'win32'), wanted)
 })
 
 test('resolveOrcaBinary finds the bundle from an Electron helper process inside Frameworks', () => {
   const helper = '/Applications/Orca.app/Contents/Frameworks/Orca Helper.app/Contents/MacOS/Orca Helper'
   const wanted = '/Applications/Orca.app/Contents/Resources/bin/orca'
-  assert.equal(resolveOrcaBinary(helper, (path) => path === wanted), wanted)
+  assert.equal(resolveOrcaBinary(helper, (path) => path === wanted, 'darwin'), wanted)
 })
 
 test('resolveOrcaBinary picks the outermost .app of a nested chain, never an inner one', () => {
@@ -180,19 +194,23 @@ test('resolveOrcaBinary picks the outermost .app of a nested chain, never an inn
   const inner = '/Users/me/Apps/Orca.app/Contents/Frameworks/Orca Helper (Renderer).app/Contents/Resources/bin/orca'
   const asked: string[] = []
   assert.equal(
-    resolveOrcaBinary(nested, (path) => {
-      asked.push(path)
-      return path === outer || path === inner
-    }),
+    resolveOrcaBinary(
+      nested,
+      (path) => {
+        asked.push(path)
+        return path === outer || path === inner
+      },
+      'darwin'
+    ),
     outer
   )
   assert.deepEqual(asked, [outer], 'only the outermost bundle is looked at')
 })
 
 test('resolveOrcaBinary falls back to orca on the PATH without an .app ancestor, or when the bundle has no CLI', () => {
-  assert.equal(resolveOrcaBinary('/usr/local/bin/node', () => true), 'orca')
-  assert.equal(resolveOrcaBinary('/opt/electron/electron', () => true), 'orca')
-  assert.equal(resolveOrcaBinary('/Applications/Orca.app/Contents/Frameworks/Orca Helper.app/Contents/MacOS/Orca Helper', () => false), 'orca')
+  assert.equal(resolveOrcaBinary('/usr/local/bin/node', () => true, 'linux'), 'orca')
+  assert.equal(resolveOrcaBinary('/opt/electron/electron', () => true, 'linux'), 'orca')
+  assert.equal(resolveOrcaBinary('/Applications/Orca.app/Contents/Frameworks/Orca Helper.app/Contents/MacOS/Orca Helper', () => false, 'darwin'), 'orca')
 })
 
 /** Dossiers temporaires des faux binaires, supprimés après chaque test. */
